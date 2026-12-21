@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">دکتز رئیس</string>
+    <string name="title_activity_main">دکتز رئیس</string>
+    <string name="package_name">com.doktorreis.app</string>
+    <string name="custom_url_scheme">com.doktorreis.app</string>
+</resources>
