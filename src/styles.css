@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #eef1f6;
+  --color-surface: #ffffff;
+  --color-ink: #1c2430;
+  --color-mute: #8b95a5;
+  --color-line: #e7ebf2;
+  --color-green: #2fbe71;
+  --color-red: #ef5a4c;
+  --color-gold: #f5b42a;
+  --color-blue: #3b82f6;
+  --color-violet: #6d5efc;
+  --color-score: #16a34a;
+  --shadow-card: 0 14px 34px rgb(28 36 48 / 0.08);
+  --radius-card: 1.75rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #12161f;
+  --color-surface: #1c2330;
+  --color-ink: #f4f7fb;
+  --color-mute: #9aa6b8;
+  --color-line: #2c3546;
+  --shadow-card: 0 14px 34px rgb(0 0 0 / 0.35);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  a, button, [role="button"] {
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+}
+
+@keyframes meter-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+.meter-alert {
+  animation: meter-pulse 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-alert {
+    animation: none;
+  }
+}

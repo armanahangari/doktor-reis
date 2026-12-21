@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "مدیار",
+      "hasCanvas": false,
+      "bodyTextLen": 208,
+      "bodyTextHash": "6452a4a94d7a499c34973e39efa767a516673e8a4fb56b070fce235e28002805",
+      "bodyTextPrefix": "مدیار آماده تصمیم؟ یک تصمیم سخت، همین حالا چالش امروز شروع ادامه",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "مدیار",
+      "hasCanvas": false,
+      "bodyTextLen": 208,
+      "bodyTextHash": "6452a4a94d7a499c34973e39efa767a516673e8a4fb56b070fce235e28002805",
+      "bodyTextPrefix": "مدیار آماده تصمیم؟ یک تصمیم سخت، همین حالا چالش امروز شروع ادامه",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
