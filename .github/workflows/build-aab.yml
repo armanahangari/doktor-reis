@@ -58,36 +58,41 @@ jobs:
           java-version: "21"
 
       - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+          ls -la android/app/release.keystore
+          # باید حجم فایل بیشتر از 0 باشد
+          test -s android/app/release.keystore
 
       - name: Configure signing
         working-directory: android/app
         run: |
-          python3 - <<'PY'
+          python3 <<'PY'
           from pathlib import Path
+          import re
           p = Path("build.gradle")
           t = p.read_text()
-          if "signingConfigs" not in t:
-              t = t.replace(
-                  "android {",
-                  """android {
+          if "storeFile file(\"release.keystore\")" not in t and "storeFile file('release.keystore')" not in t:
+              block = """
               signingConfigs {
                   release {
-                      storeFile file('release.keystore')
-                      storePassword System.getenv('KEYSTORE_PASSWORD')
-                      keyAlias System.getenv('KEY_ALIAS')
-                      keyPassword System.getenv('KEY_PASSWORD')
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
                   }
-              }""",
-                  1,
+              }
+          """
+              t = t.replace("android {", "android {\n" + block, 1)
+          if "signingConfig signingConfigs.release" not in t:
+              t = re.sub(
+                  r"(buildTypes\s*\{\s*release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  t,
+                  count=1,
               )
-              t = t.replace(
-                  "release {",
-                  """release {
-                      signingConfig signingConfigs.release""",
-                  1,
-              )
-              p.write_text(t)
+          p.write_text(t)
+          print(p.read_text())
           PY
 
       - name: Build signed AAB
