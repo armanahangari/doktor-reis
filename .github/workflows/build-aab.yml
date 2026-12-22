@@ -2,12 +2,11 @@ name: Build AAB
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,48 +14,92 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: "20"
 
-      - name: Install deps
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build web
-        run: npm vite build
+        run: |
+          set +e
+          npm run build
+          set -e
+          mkdir -p dist
+          if [ -d ".vercel/output/static" ]; then
+            cp -r .vercel/output/static/* dist/
+          fi
+          JS=$(ls dist/assets/index-*.js | head -n 1 | xargs -n1 basename)
+          CSS=$(ls dist/assets/styles-*.css | head -n 1 | xargs -n1 basename)
+          cat > dist/index.html <<EOF
+          <!doctype html>
+          <html lang="fa" dir="rtl">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+              <title>دکتر رئیس</title>
+              <link rel="stylesheet" href="./assets/${CSS}" />
+            </head>
+            <body>
+              <div id="root"></div>
+              <script type="module" src="./assets/${JS}"></script>
+            </body>
+          </html>
+          EOF
+
+      - name: Capacitor sync
+        run: npx cap sync android
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install platform 37
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" || true
-
-      - name: Sync Capacitor
-        run: npx cap sync android
+          java-version: "21"
 
       - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/doktorreis-release.keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
 
-      - name: Create keystore.properties
+      - name: Configure signing
+        working-directory: android/app
         run: |
-          cat > android/keystore.properties <<EOF
-          storeFile=doktorreis-release.keystore
-          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.KEY_ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build.gradle")
+          t = p.read_text()
+          if "signingConfigs" not in t:
+              t = t.replace(
+                  "android {",
+                  """android {
+              signingConfigs {
+                  release {
+                      storeFile file('release.keystore')
+                      storePassword System.getenv('KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('KEY_ALIAS')
+                      keyPassword System.getenv('KEY_PASSWORD')
+                  }
+              }""",
+                  1,
+              )
+              t = t.replace(
+                  "release {",
+                  """release {
+                      signingConfig signingConfigs.release""",
+                  1,
+              )
+              p.write_text(t)
+          PY
 
-      - name: Build AAB
+      - name: Build signed AAB
         working-directory: android
-        run: chmod +x gradlew && ./gradlew bundleRelease
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: doktorreis-release-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: doktor-reis-aab
+          path: android/app/build/outputs/bundle/release/*.aab
