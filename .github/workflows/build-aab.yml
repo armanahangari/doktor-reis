@@ -22,7 +22,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web
-        run: npm run build:dev
+        run: npm vite build
 
       - name: Setup Java
         uses: actions/setup-java@v4
