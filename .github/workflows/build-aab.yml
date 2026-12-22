@@ -47,7 +47,9 @@ jobs:
           EOF
 
       - name: Capacitor sync
-        run: npx cap sync android
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap sync android
 
       - name: Setup Java
         uses: actions/setup-java@v4
